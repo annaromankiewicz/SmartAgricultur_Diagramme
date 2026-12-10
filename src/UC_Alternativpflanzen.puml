@@ -1,0 +1,47 @@
+@startuml K8_Alternativpflanzen
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Klima-Agent" as A_KLA <<Agent>>
+actor "Landwirt:in" as LW
+actor "Klimazwilling" as A_KZ <<DB>>
+actor "Pflanzen und Insekten" as A_PDB <<DB>>
+
+rectangle "SmartAgrar – K8 Robustere Alternativpflanzen finden" {
+  usecase "K8 Robustere\nAlternativpflanzen finden" as K8 <<Fokus>>
+  usecase "K11 Gefährdete Pflanzen\nund Schädlinge ermitteln" as K11
+  usecase "Klimazwillingsdaten\nabfragen" as KD <<intern>>
+  usecase "Pflanzen- und\nSchädlingsdaten abgleichen" as PA <<intern>>
+  usecase "A2 Lösungsansätze am\nKlimazwilling suchen\n(Details: Diagramm A2)" as LS
+  usecase "A1 Anbauplan für die\nnächste Saison erstellen\n(Details: Diagramm A1)" as AP
+  usecase "Landwirt:in\nbenachrichtigen" as NB
+}
+
+A_KLA --> K8
+A_KLA --> K11
+A_KLA --> LS
+A_KLA --> AP
+K8 ..> K11 : <<include>>
+K8 ..> PA : <<include>>
+K11 ..> KD : <<include>>
+K11 ..> PA : <<include>>
+K8 ..> LS : <<extend>>\n[Lösung = andere Kultur]
+K8 ..> AP : <<extend>>\n[Kultur zu riskant]
+NB ..> K8 : <<extend>>\n[Alternative empfohlen]
+NB --> LW
+
+KD -- A_KZ
+PA -- A_PDB
+@enduml

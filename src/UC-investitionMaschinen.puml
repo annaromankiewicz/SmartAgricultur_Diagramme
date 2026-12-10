@@ -1,0 +1,36 @@
+@startuml ma6_investition
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Maschinen-Agent" as A_MA <<Agent>>
+actor "Landwirt:in" as LW
+actor "Klimazwilling" as A_KZ <<DB>>
+actor "Regionale Marktdaten" as A_MARKT <<Datenquelle>>
+
+rectangle "SmartAgrar – MA6 Investitionen" {
+  usecase "MA6 Tipps für klimafitte\nMaschineninvestitionen erstellen" as I <<Fokus>>
+  usecase "Künftiges Standortklima\nmit Klimazwilling vergleichen" as KV <<intern>>
+  usecase "Passende Maschinen und\nAmortisation ermitteln" as AM <<intern>>
+  usecase "Landwirt:in\nbenachrichtigen" as NB
+}
+
+A_MA --> I
+I ..> KV : <<include>>
+I ..> AM : <<include>>
+NB ..> I : <<extend>>\n[Investition empfohlen]
+NB --> LW
+KV -- A_KZ
+AM -- A_MARKT
+@enduml

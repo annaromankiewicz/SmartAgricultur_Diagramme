@@ -1,0 +1,777 @@
+# SmartAgrar – Use Cases für Use-Case-Diagramme
+
+Stand 10.12.2026. Je Diagramm: Systemgrenze, Akteure, Use Cases mit Beschreibung und alle Beziehungen. Daraus lässt sich jedes Diagramm direkt zeichnen.
+
+**Grundlogik:** Die Agenten stoßen die Use Cases an (primäre Akteure). Die Landwirt:in wird nur bei wichtigen Anfragen benachrichtigt („Landwirt:in benachrichtigen“ als «extend» mit Bedingung) oder gibt etwas frei («include»). Alles andere sieht sie im Betriebsüberblick (Ü1). Use Cases, die eine Eingabe brauchen (Foto, Sprache, Verkauf), bleiben bei der Landwirt:in.
+
+**Legende:**
+
+- *Assoziation (Anstoß)*: primärer Akteur → Use Case, Pfeil zum Use Case.
+- *Assoziation*: sekundärer Akteur (Sensor, Datenbank, System) – Use Case, ohne Pfeil.
+- *«include»*: Basis-Use-Case → eingebundener Use Case (immer).
+- *«extend»*: erweiternder Use Case → Basis-Use-Case, nur unter der [Bedingung].
+- *intern*: Teil-Use-Case innerhalb des Systems, im Diagramm grau gestrichelt.
+- Markierungen: *Ergänzung von Claude*, *abgeleitet* (aus deiner Idee abgeleitet), *Fokus* (Haupt-Use-Case des Diagramms).
+
+## Überblick für die Landwirt:in
+
+Quelle: `ueberblick.puml` · Systemgrenze: **SmartAgrar – Überblick für die Landwirt:in**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Landwirt:in | Person | primär (stößt an) |
+| Klima-Agent | Agent | sekundär |
+| Drohnen-Agent | Agent | sekundär |
+| Maschinen-Agent | Agent | sekundär |
+| Bestands-Agent | Agent | sekundär |
+| Budget-Agent | Agent | sekundär |
+| Markt-Agent | Agent | sekundär |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| Ü1 | Betriebsüberblick einsehen | Fokus | Zeigt, was die Agenten im Betrieb erledigt haben und gerade tun; Entscheidungen lassen sich übersteuern. |
+| Ü2 | Wichtige Anfrage beantworten | Fokus | Freigaben und Entscheidungen, um die ein Agent bittet (z. B. gefährliches Gerät, Anbauplan). |
+| – | Entscheidung eines Agenten übersteuern | Use Case |  |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Landwirt:in | Assoziation (Anstoß) | Ü1 Betriebsüberblick einsehen | – |
+| Landwirt:in | Assoziation (Anstoß) | Ü2 Wichtige Anfrage beantworten | – |
+| Entscheidung eines Agenten übersteuern | «extend» | Ü1 Betriebsüberblick einsehen | Landwirt:in will eingreifen |
+| Ü1 Betriebsüberblick einsehen | Assoziation | Klima-Agent | – |
+| Ü1 Betriebsüberblick einsehen | Assoziation | Drohnen-Agent | – |
+| Ü1 Betriebsüberblick einsehen | Assoziation | Maschinen-Agent | – |
+| Ü1 Betriebsüberblick einsehen | Assoziation | Bestands-Agent | – |
+| Ü1 Betriebsüberblick einsehen | Assoziation | Budget-Agent | – |
+| Ü1 Betriebsüberblick einsehen | Assoziation | Markt-Agent | – |
+
+**Notizen im Diagramm:**
+
+- zeigt, was die Agenten im Betrieb erledigt haben und gerade tun
+- Freigaben und Entscheidungen, z. B. gefährliches Gerät (MA2), Anbauplan (A1), Handlungsbedarf aus Drohnenbefund (MA4)
+
+## Klima-Buddy 1/2: Prognose
+
+Quelle: `klimaA.puml` · Systemgrenze: **SmartAgrar – Klima-Buddy: Prognose**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Klima-Agent | Agent | primär (stößt an) |
+| Klimazwillings-DB | Datenbank | sekundär |
+| Landwirt:in | Person | wird benachrichtigt / gibt frei |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| K3 | Wasserknappheit der letzten Jahre auswerten | Use Case | Verlauf von Trockenheit und Wasserknappheit vergangener Jahre auswerten. |
+| K10 | Empfehlung zur Bewässerung erstellen | Ergänzung von Claude | Bewässerungsempfehlung aus der Prognose (Umsetzung in MA3). |
+| K1 | Wetterprognose abrufen | Use Case | Prognose für den eigenen Standort aus Klimazwilling und eigener Wetterstation. |
+| K2 | Unwetterwarnung auslösen | abgeleitet | Warnung vor Unwettern auf Basis der Prognose (nutzt K1). |
+| K7 | Tipps gegen starke Wetterumschwünge ableiten | Use Case | Handlungstipps bei angekündigten starken Umschwüngen (erweitert K2). |
+| – | Klimazwillingsdaten abfragen | intern |  |
+| – | Messwerte der eigenen Wetterstation auslesen | intern |  |
+| K5 | An frühere Vermerke erinnern | Use Case | Bei ähnlicher Prognose an eigene Vermerke früherer Jahre erinnern (erweitert K1). |
+| – | Landwirt:in benachrichtigen | Use Case | Meldung an die Landwirt:in, nur bei wichtigen Anlässen (siehe Bedingungen). |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Klima-Agent | Assoziation (Anstoß) | K3 Wasserknappheit der letzten Jahre auswerten | – |
+| Klima-Agent | Assoziation (Anstoß) | K10 Empfehlung zur Bewässerung erstellen | – |
+| Klima-Agent | Assoziation (Anstoß) | K1 Wetterprognose abrufen | – |
+| Klima-Agent | Assoziation (Anstoß) | K2 Unwetterwarnung auslösen | – |
+| Klima-Agent | Assoziation (Anstoß) | K7 Tipps gegen starke Wetterumschwünge ableiten | – |
+| Klimazwillingsdaten abfragen | Assoziation | Klimazwillings-DB | – |
+| K3 Wasserknappheit der letzten Jahre auswerten | «include» | Klimazwillingsdaten abfragen | – |
+| K1 Wetterprognose abrufen | «include» | Klimazwillingsdaten abfragen | – |
+| K1 Wetterprognose abrufen | «include» | Messwerte der eigenen Wetterstation auslesen | – |
+| K10 Empfehlung zur Bewässerung erstellen | «include» | K1 Wetterprognose abrufen | – |
+| K2 Unwetterwarnung auslösen | «include» | K1 Wetterprognose abrufen | – |
+| K5 An frühere Vermerke erinnern | «extend» | K1 Wetterprognose abrufen | – |
+| K7 Tipps gegen starke Wetterumschwünge ableiten | «extend» | K2 Unwetterwarnung auslösen | – |
+| Landwirt:in benachrichtigen | «extend» | K2 Unwetterwarnung auslösen | Unwetter droht |
+| Landwirt:in benachrichtigen | «extend» | K5 An frühere Vermerke erinnern | früherer Vermerk passt |
+| Landwirt:in benachrichtigen | «extend» | K7 Tipps gegen starke Wetterumschwünge ableiten | Umschwung angekündigt |
+| Landwirt:in benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+
+**Notizen im Diagramm:**
+
+- wird von MA3 umgesetzt
+- Ergebnisse erscheinen im Betriebsüberblick (Ü1)
+
+## Klima-Buddy 2/2: Pflanzen und Saison
+
+Quelle: `klimaB.puml` · Systemgrenze: **SmartAgrar – Klima-Buddy: Pflanzen und Saison**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Klima-Agent | Agent | primär (stößt an) |
+| Drohnen-Agent | Agent | primär (stößt an) |
+| Klimazwillings-DB | Datenbank | sekundär |
+| Pflanzen- und Insekten-DB | Datenbank | sekundär |
+| Drohne mit Kamera | Sensor | sekundär |
+| Mikrofon | Sensor | sekundär |
+| Landwirt:in | Person | primär (stößt an) und wird benachrichtigt / gibt frei |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| K11 | Gefährdete Pflanzen und Schädlinge ermitteln | Use Case | Welche Pflanzen am Standort leiden und welche Schädlinge sich ausbreiten. |
+| K8 | Robustere Alternativpflanzen finden | Use Case | Kulturen vorschlagen, die mit dem künftigen Klima besser zurechtkommen. |
+| K6 | Saisonrückblick erstellen: Ertrag und Einbußen | Use Case | Ertrag und Einbußen der Saison auswerten. |
+| K4 | Saisonbeobachtung vermerken | abgeleitet | Beobachtungen zur laufenden Saison festhalten (automatisch über K9 oder als eigene Eingabe). |
+| K9 | Bestände automatisch überwachen | Ergänzung von Claude | Felder per Sensor erfassen, auswerten und Befunde als Saisonvermerk ablegen. |
+| – | Klimazwillingsdaten abfragen | intern |  |
+| – | Pflanzen- und Schädlingsdaten abgleichen | intern |  |
+| – | Felddaten per Sensor erfassen und auswerten | intern |  |
+| – | Landwirt:in benachrichtigen | Use Case | Meldung an die Landwirt:in, nur bei wichtigen Anlässen (siehe Bedingungen). |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Klima-Agent | Assoziation (Anstoß) | K11 Gefährdete Pflanzen und Schädlinge ermitteln | – |
+| Klima-Agent | Assoziation (Anstoß) | K8 Robustere Alternativpflanzen finden | – |
+| Klima-Agent | Assoziation (Anstoß) | K6 Saisonrückblick erstellen: Ertrag und Einbußen | – |
+| Drohnen-Agent | Assoziation (Anstoß) | K9 Bestände automatisch überwachen | – |
+| Landwirt:in | Assoziation (Anstoß) | K4 Saisonbeobachtung vermerken | – |
+| Klimazwillingsdaten abfragen | Assoziation | Klimazwillings-DB | – |
+| Pflanzen- und Schädlingsdaten abgleichen | Assoziation | Pflanzen- und Insekten-DB | – |
+| Felddaten per Sensor erfassen und auswerten | Assoziation | Drohne mit Kamera | – |
+| Felddaten per Sensor erfassen und auswerten | Assoziation | Mikrofon | – |
+| K11 Gefährdete Pflanzen und Schädlinge ermitteln | «include» | Klimazwillingsdaten abfragen | – |
+| K11 Gefährdete Pflanzen und Schädlinge ermitteln | «include» | Pflanzen- und Schädlingsdaten abgleichen | – |
+| K8 Robustere Alternativpflanzen finden | «include» | K11 Gefährdete Pflanzen und Schädlinge ermitteln | – |
+| K8 Robustere Alternativpflanzen finden | «include» | Pflanzen- und Schädlingsdaten abgleichen | – |
+| K9 Bestände automatisch überwachen | «include» | K4 Saisonbeobachtung vermerken | – |
+| K9 Bestände automatisch überwachen | «include» | Felddaten per Sensor erfassen und auswerten | – |
+| Landwirt:in benachrichtigen | «extend» | K11 Gefährdete Pflanzen und Schädlinge ermitteln | Kultur gefährdet |
+| Landwirt:in benachrichtigen | «extend» | K8 Robustere Alternativpflanzen finden | Alternative empfohlen |
+| Landwirt:in benachrichtigen | «extend» | K9 Bestände automatisch überwachen | Handlungsbedarf |
+| Landwirt:in benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+
+**Notizen im Diagramm:**
+
+- «extend» K7 (in Diagramm 1/2)
+- Landwirt:in kann auch selbst vermerken (Eingabe)
+- Ergebnisse erscheinen im Betriebsüberblick (Ü1)
+
+## K8 Robustere Alternativpflanzen
+
+Quelle: `k8_alternativpflanzen.puml` · Systemgrenze: **SmartAgrar – K8 Robustere Alternativpflanzen finden**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Klima-Agent | Agent | primär (stößt an) |
+| Klimazwilling | DB | sekundär |
+| Pflanzen und Insekten | DB | sekundär |
+| Landwirt:in | Person | wird benachrichtigt / gibt frei |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| K8 | Robustere Alternativpflanzen finden | Fokus | Kulturen vorschlagen, die mit dem künftigen Klima besser zurechtkommen. |
+| K11 | Gefährdete Pflanzen und Schädlinge ermitteln | Use Case | Welche Pflanzen am Standort leiden und welche Schädlinge sich ausbreiten. |
+| – | Klimazwillingsdaten abfragen | intern |  |
+| – | Pflanzen- und Schädlingsdaten abgleichen | intern |  |
+| A2 | Lösungsansätze am Klimazwilling suchen | Use Case | Bei Problemen (Schädlinge, Unwetter, Nachfrage) Lösungen von Standorten mit ähnlichem Klima finden. (siehe eigenes Diagramm) |
+| A1 | Anbauplan für die nächste Saison erstellen | Use Case | Nach der Ernte je Feld eine begründete Kultur vorschlagen; Verstöße gegen ÖPUL und Fruchtfolge markieren; Landwirt:in gibt den Plan frei. (siehe eigenes Diagramm) |
+| – | Landwirt:in benachrichtigen | Use Case | Meldung an die Landwirt:in, nur bei wichtigen Anlässen (siehe Bedingungen). |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Klima-Agent | Assoziation (Anstoß) | K8 Robustere Alternativpflanzen finden | – |
+| Klima-Agent | Assoziation (Anstoß) | K11 Gefährdete Pflanzen und Schädlinge ermitteln | – |
+| Klima-Agent | Assoziation (Anstoß) | A2 Lösungsansätze am Klimazwilling suchen (Details: Diagramm A2) | – |
+| Klima-Agent | Assoziation (Anstoß) | A1 Anbauplan für die nächste Saison erstellen (Details: Diagramm A1) | – |
+| K8 Robustere Alternativpflanzen finden | «include» | K11 Gefährdete Pflanzen und Schädlinge ermitteln | – |
+| K8 Robustere Alternativpflanzen finden | «include» | Pflanzen- und Schädlingsdaten abgleichen | – |
+| K11 Gefährdete Pflanzen und Schädlinge ermitteln | «include» | Klimazwillingsdaten abfragen | – |
+| K11 Gefährdete Pflanzen und Schädlinge ermitteln | «include» | Pflanzen- und Schädlingsdaten abgleichen | – |
+| K8 Robustere Alternativpflanzen finden | «extend» | A2 Lösungsansätze am Klimazwilling suchen (Details: Diagramm A2) | Lösung = andere Kultur |
+| K8 Robustere Alternativpflanzen finden | «extend» | A1 Anbauplan für die nächste Saison erstellen (Details: Diagramm A1) | Kultur zu riskant |
+| Landwirt:in benachrichtigen | «extend» | K8 Robustere Alternativpflanzen finden | Alternative empfohlen |
+| Landwirt:in benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+| Klimazwillingsdaten abfragen | Assoziation | Klimazwilling | – |
+| Pflanzen- und Schädlingsdaten abgleichen | Assoziation | Pflanzen und Insekten | – |
+
+## A1 Anbauplan
+
+Quelle: `a1_anbauplan.puml` · Systemgrenze: **SmartAgrar – A1 Anbauplan erstellen**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Klima-Agent | Agent | primär (stößt an) |
+| Klimazwilling | DB | sekundär |
+| Boden- und Feldhistorie | DB | sekundär |
+| ÖPUL- und GAP-Vorgaben (AMA) | externes System | sekundär |
+| Regionale Marktdaten | Datenquelle | sekundär |
+| Landwirt:in | Person | wird benachrichtigt / gibt frei |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| A1 | Anbauplan für die nächste Saison erstellen | Fokus | Nach der Ernte je Feld eine begründete Kultur vorschlagen; Verstöße gegen ÖPUL und Fruchtfolge markieren; Landwirt:in gibt den Plan frei. |
+| – | Klima- und Schädlingsrisiken bewerten | intern |  |
+| – | Boden und Fruchtfolge prüfen | intern |  |
+| – | Vorgaben und Markt prüfen | intern |  |
+| – | Plan von Landwirt:in freigeben lassen | Use Case |  |
+| K8 | Robustere Alternativpflanzen finden | Use Case | Kulturen vorschlagen, die mit dem künftigen Klima besser zurechtkommen. |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Klima-Agent | Assoziation (Anstoß) | A1 Anbauplan für die nächste Saison erstellen | – |
+| A1 Anbauplan für die nächste Saison erstellen | «include» | Klima- und Schädlingsrisiken bewerten | – |
+| A1 Anbauplan für die nächste Saison erstellen | «include» | Boden und Fruchtfolge prüfen | – |
+| A1 Anbauplan für die nächste Saison erstellen | «include» | Vorgaben und Markt prüfen | – |
+| A1 Anbauplan für die nächste Saison erstellen | «include» | Plan von Landwirt:in freigeben lassen | – |
+| K8 Robustere Alternativpflanzen finden | «extend» | A1 Anbauplan für die nächste Saison erstellen | Kultur zu riskant |
+| Klima- und Schädlingsrisiken bewerten | Assoziation | Klimazwilling | – |
+| Boden und Fruchtfolge prüfen | Assoziation | Boden- und Feldhistorie | – |
+| Vorgaben und Markt prüfen | Assoziation | ÖPUL- und GAP-Vorgaben (AMA) | – |
+| Vorgaben und Markt prüfen | Assoziation | Regionale Marktdaten | – |
+| Plan von Landwirt:in freigeben lassen | Assoziation (Meldung an) | Landwirt:in | – |
+
+**Notizen im Diagramm:**
+
+- startet selbst: Spätsommer/Herbst, nach der Ernte
+
+## A2 Lösungssuche
+
+Quelle: `a2_loesungssuche.puml` · Systemgrenze: **SmartAgrar – A2 Lösungsansätze suchen**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Klima-Agent | Agent | primär (stößt an) |
+| Drohnen-Agent | Agent | primär (stößt an) |
+| Klimazwilling | DB | sekundär |
+| Pflanzen und Insekten | DB | sekundär |
+| Regionale Marktdaten | Datenquelle | sekundär |
+| Landwirt:in | Person | wird benachrichtigt / gibt frei |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| A2 | Lösungsansätze am Klimazwilling suchen | Fokus | Bei Problemen (Schädlinge, Unwetter, Nachfrage) Lösungen von Standorten mit ähnlichem Klima finden. |
+| K9 | Bestände automatisch überwachen | Ergänzung von Claude | Felder per Sensor erfassen, auswerten und Befunde als Saisonvermerk ablegen. |
+| K6 | Saisonrückblick erstellen: Ertrag und Einbußen | Use Case | Ertrag und Einbußen der Saison auswerten. |
+| K2 | Unwetterwarnung auslösen | Use Case | Warnung vor Unwettern auf Basis der Prognose (nutzt K1). |
+| – | Preise und erwartete Nachfrage abschätzen | intern |  |
+| – | Klimazwillingsdaten abfragen | intern |  |
+| – | Pflanzen- und Schädlingsdaten abgleichen | intern |  |
+| K8 | Robustere Alternativpflanzen finden | Use Case | Kulturen vorschlagen, die mit dem künftigen Klima besser zurechtkommen. (siehe eigenes Diagramm) |
+| – | Landwirt:in benachrichtigen | Use Case | Meldung an die Landwirt:in, nur bei wichtigen Anlässen (siehe Bedingungen). |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Klima-Agent | Assoziation (Anstoß) | K6 Saisonrückblick erstellen: Ertrag und Einbußen | – |
+| Klima-Agent | Assoziation (Anstoß) | K2 Unwetterwarnung auslösen | – |
+| Drohnen-Agent | Assoziation (Anstoß) | K9 Bestände automatisch überwachen | – |
+| A2 Lösungsansätze am Klimazwilling suchen | «extend» | K9 Bestände automatisch überwachen | Ungeziefer, giftiger Pilz, Pflanzen wachsen schlechter |
+| A2 Lösungsansätze am Klimazwilling suchen | «extend» | K6 Saisonrückblick erstellen: Ertrag und Einbußen | Unwetterschaden, Ertrag eingebrochen |
+| A2 Lösungsansätze am Klimazwilling suchen | «extend» | K2 Unwetterwarnung auslösen | erst zu trocken, dann zu feucht |
+| A2 Lösungsansätze am Klimazwilling suchen | «extend» | Preise und erwartete Nachfrage abschätzen | Nachfrage gesunken |
+| A2 Lösungsansätze am Klimazwilling suchen | «include» | Klimazwillingsdaten abfragen | – |
+| A2 Lösungsansätze am Klimazwilling suchen | «include» | Pflanzen- und Schädlingsdaten abgleichen | – |
+| K8 Robustere Alternativpflanzen finden (Details: Diagramm K8) | «extend» | A2 Lösungsansätze am Klimazwilling suchen | Lösung = andere Kultur |
+| Landwirt:in benachrichtigen | «extend» | A2 Lösungsansätze am Klimazwilling suchen | Lösungsvorschlag liegt vor |
+| Landwirt:in benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+| Klimazwillingsdaten abfragen | Assoziation | Klimazwilling | – |
+| Pflanzen- und Schädlingsdaten abgleichen | Assoziation | Pflanzen und Insekten | – |
+| Preise und erwartete Nachfrage abschätzen | Assoziation | Regionale Marktdaten | – |
+
+**Notizen im Diagramm:**
+
+- Fragt ab, welche Lösungen an Standorten mit ähnlichem Klima funktioniert haben.
+
+## A3 Brachfläche
+
+Quelle: `a3_brachflaeche.puml` · Systemgrenze: **SmartAgrar – A3 Brachfläche bepflanzen**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Klima-Agent | Agent | primär (stößt an) |
+| Boden- und Feldhistorie | DB | sekundär |
+| Pflanzen und Insekten | DB | sekundär |
+| ÖPUL- und GAP-Vorgaben (AMA) | externes System | sekundär |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| A3 | Brachfläche zur Bodenerholung bepflanzen | Fokus | Pflanzen für ein brachliegendes Feld vorschlagen, mit Wirkung auf den Boden (erweitert A1). |
+| – | Bodengesundheit bewerten | intern |  |
+| – | Pflanzen- und Schädlingsdaten abgleichen | intern |  |
+| – | Förderauflagen prüfen (ÖPUL) | intern |  |
+| A1 | Anbauplan für die nächste Saison erstellen | Use Case | Nach der Ernte je Feld eine begründete Kultur vorschlagen; Verstöße gegen ÖPUL und Fruchtfolge markieren; Landwirt:in gibt den Plan frei. (siehe eigenes Diagramm) |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Klima-Agent | Assoziation (Anstoß) | A3 Brachfläche zur Bodenerholung bepflanzen | – |
+| Klima-Agent | Assoziation (Anstoß) | A1 Anbauplan für die nächste Saison erstellen (Details: Diagramm A1) | – |
+| A3 Brachfläche zur Bodenerholung bepflanzen | «include» | Bodengesundheit bewerten | – |
+| A3 Brachfläche zur Bodenerholung bepflanzen | «include» | Pflanzen- und Schädlingsdaten abgleichen | – |
+| A3 Brachfläche zur Bodenerholung bepflanzen | «include» | Förderauflagen prüfen (ÖPUL) | – |
+| A3 Brachfläche zur Bodenerholung bepflanzen | «extend» | A1 Anbauplan für die nächste Saison erstellen (Details: Diagramm A1) | Feld liegt brach |
+| Bodengesundheit bewerten | Assoziation | Boden- und Feldhistorie | – |
+| Pflanzen- und Schädlingsdaten abgleichen | Assoziation | Pflanzen und Insekten | – |
+| Förderauflagen prüfen (ÖPUL) | Assoziation | ÖPUL- und GAP-Vorgaben (AMA) | – |
+
+**Notizen im Diagramm:**
+
+- Landwirt:in gibt die Bepflanzung mit dem Anbauplan (A1) frei
+
+## MA1 Gerät hinzufügen
+
+Quelle: `maschinen/ma1_geraet_hinzufuegen.puml` · Systemgrenze: **SmartAgrar – MA1 Gerät hinzufügen**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Maschinen-Agent | Agent | primär (stößt an) |
+| Landwirt:in | Person | primär (stößt an) |
+| Maschinen-DB | DB | sekundär |
+| IoT-Gerät | Gerät | sekundär |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| MA1 | Neues Gerät hinzufügen (IoT oder nicht) | Fokus | IoT-Geräte erkennt der Agent selbst; Geräte ohne IoT fügt die Landwirt:in per Foto hinzu. |
+| – | Gerät erkennen (Foto oder Kopplung) | intern |  |
+| – | Stammdaten und Fristen übernehmen | intern |  |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Maschinen-Agent | Assoziation (Anstoß) | MA1 Neues Gerät hinzufügen (IoT oder nicht) | – |
+| Landwirt:in | Assoziation (Anstoß) | MA1 Neues Gerät hinzufügen (IoT oder nicht) | – |
+| MA1 Neues Gerät hinzufügen (IoT oder nicht) | «include» | Gerät erkennen (Foto oder Kopplung) | – |
+| MA1 Neues Gerät hinzufügen (IoT oder nicht) | «include» | Stammdaten und Fristen übernehmen | – |
+| Gerät erkennen (Foto oder Kopplung) | Assoziation | Maschinen-DB | – |
+| Gerät erkennen (Foto oder Kopplung) | Assoziation | IoT-Gerät | – |
+| Stammdaten und Fristen übernehmen | Assoziation | Maschinen-DB | – |
+
+**Notizen im Diagramm:**
+
+- IoT-Geräte erkennt der Agent selbst; Geräte ohne IoT fügt die Landwirt:in per Foto hinzu (Eingabe nötig)
+
+## MA2 Maschine einsetzen
+
+Quelle: `maschinen/ma2_maschine_einsetzen.puml` · Systemgrenze: **SmartAgrar – MA2 Maschine einsetzen und steuern**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Maschinen-Agent | Agent | primär (stößt an) |
+| IoT-Maschine | Gerät, autonom | primär (stößt an) |
+| Wetter-API | externes System | sekundär |
+| Kamera / Drohne | Sensor | sekundär |
+| Landwirt:in | Person | wird benachrichtigt / gibt frei |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| MA2 | Maschine einsetzen und steuern | Fokus | Verfügbarkeit, Standort und Wetter prüfen; gefährliche Geräte nur mit Freigabe und Live-Überwachung. |
+| – | Verfügbarkeit und Standort prüfen | intern |  |
+| – | Wetterdaten einbinden | intern |  |
+| – | Freigabe einholen und live überwachen | Use Case |  |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Maschinen-Agent | Assoziation (Anstoß) | MA2 Maschine einsetzen und steuern | – |
+| IoT-Maschine | Assoziation (Anstoß) | MA2 Maschine einsetzen und steuern | – |
+| MA2 Maschine einsetzen und steuern | «include» | Verfügbarkeit und Standort prüfen | – |
+| MA2 Maschine einsetzen und steuern | «include» | Wetterdaten einbinden | – |
+| Freigabe einholen und live überwachen | «extend» | MA2 Maschine einsetzen und steuern | gefährliches Gerät |
+| Verfügbarkeit und Standort prüfen | Assoziation | IoT-Maschine | – |
+| Verfügbarkeit und Standort prüfen | Assoziation | Kamera / Drohne | – |
+| Wetterdaten einbinden | Assoziation | Wetter-API | – |
+| Freigabe einholen und live überwachen | Assoziation | Kamera / Drohne | – |
+| Freigabe einholen und live überwachen | Assoziation (Meldung an) | Landwirt:in | – |
+
+**Notizen im Diagramm:**
+
+- Ergebnisse erscheinen im Betriebsüberblick (Ü1)
+
+## MA3 Bewässerung
+
+Quelle: `maschinen/ma3_bewaesserung.puml` · Systemgrenze: **SmartAgrar – MA3 Bewässerung steuern**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Maschinen-Agent | Agent | primär (stößt an) |
+| Bewässerungsanlage | Gerät | sekundär |
+| Drohne mit Kamera | Gerät | sekundär |
+| Bodensensor | Sensor | sekundär |
+| Wetter-API | externes System | sekundär |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| MA3 | Bewässerung intelligent steuern | Fokus | Bewässerung nach Wetter und Feldzustand statt Zeitschaltuhr; Feld per Drohne, Bodensensor falls vorhanden. |
+| – | Wetterdaten einbinden | intern |  |
+| – | Feldzustand per Drohne überwachen | intern |  |
+| – | Bodensensor aktivieren | intern |  |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Maschinen-Agent | Assoziation (Anstoß) | MA3 Bewässerung intelligent steuern | – |
+| MA3 Bewässerung intelligent steuern | «include» | Wetterdaten einbinden | – |
+| MA3 Bewässerung intelligent steuern | «include» | Feldzustand per Drohne überwachen | – |
+| Bodensensor aktivieren | «extend» | Feldzustand per Drohne überwachen | Bodensensor vorhanden |
+| MA3 Bewässerung intelligent steuern | Assoziation | Bewässerungsanlage | – |
+| Wetterdaten einbinden | Assoziation | Wetter-API | – |
+| Feldzustand per Drohne überwachen | Assoziation | Drohne mit Kamera | – |
+| Bodensensor aktivieren | Assoziation | Bodensensor | – |
+
+**Notizen im Diagramm:**
+
+- keine starre Zeitschaltuhr: Menge und Zeitpunkt nach Wetter und Feldzustand. Landwirt:in sieht jede Entscheidung im Betriebsüberblick (Ü1) und kann sie übersteuern
+
+## MA4 Drohnenüberwachung
+
+Quelle: `maschinen/ma4_drohnen_agenten.puml` · Systemgrenze: **SmartAgrar – MA4 Drohnenüberwachung**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Drohnen-Agent | Agent | primär (stößt an) |
+| Wetter-API | externes System | sekundär |
+| Landwirt:in | Person | wird benachrichtigt / gibt frei |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| MA4 | Felder mit Drohnen-Agenten überwachen | Fokus | Agent gibt Ausfahrt nach Wetter frei, wertet Befunde aus und meldet Handlungsbedarf sofort. |
+| – | Ausfahrt anhand der Wetterdaten freigeben | intern |  |
+| – | Befunde auswerten und ablegen | intern |  |
+| – | Landwirt:in sofort benachrichtigen | Use Case | Meldung an die Landwirt:in, nur bei wichtigen Anlässen (siehe Bedingungen). |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Drohnen-Agent | Assoziation (Anstoß) | MA4 Felder mit Drohnen-Agenten überwachen | – |
+| MA4 Felder mit Drohnen-Agenten überwachen | «include» | Ausfahrt anhand der Wetterdaten freigeben | – |
+| MA4 Felder mit Drohnen-Agenten überwachen | «include» | Befunde auswerten und ablegen | – |
+| Landwirt:in sofort benachrichtigen | «extend» | MA4 Felder mit Drohnen-Agenten überwachen | Handlungsbedarf |
+| Landwirt:in sofort benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+| Ausfahrt anhand der Wetterdaten freigeben | Assoziation | Wetter-API | – |
+
+**Notizen im Diagramm:**
+
+- sonst nur im Betriebsüberblick (Ü1)
+- aktuelle Wetterdaten aus Wetter-API und eigenen Wetterstationen (Teil des Systems)
+
+## MA5 Wartung
+
+Quelle: `maschinen/ma5_wartung.puml` · Systemgrenze: **SmartAgrar – MA5 Wartung und Fristen**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Maschinen-Agent | Agent | primär (stößt an) |
+| IoT-Maschine | Gerät | sekundär |
+| Kalender | externes System | sekundär |
+| Landwirt:in | Person | wird benachrichtigt / gibt frei |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| MA5 | Wartung und Fristen im Blick behalten | Fokus | Zählerstände erfassen und Wartung außerhalb von Einsätzen einplanen. |
+| – | Zählerstände erfassen | intern |  |
+| – | Termin außerhalb von Einsätzen planen | intern |  |
+| – | Landwirt:in benachrichtigen | Use Case | Meldung an die Landwirt:in, nur bei wichtigen Anlässen (siehe Bedingungen). |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Maschinen-Agent | Assoziation (Anstoß) | MA5 Wartung und Fristen im Blick behalten | – |
+| MA5 Wartung und Fristen im Blick behalten | «include» | Zählerstände erfassen | – |
+| MA5 Wartung und Fristen im Blick behalten | «include» | Termin außerhalb von Einsätzen planen | – |
+| Landwirt:in benachrichtigen | «extend» | MA5 Wartung und Fristen im Blick behalten | Wartung oder Frist fällig |
+| Landwirt:in benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+| Zählerstände erfassen | Assoziation | IoT-Maschine | – |
+| Termin außerhalb von Einsätzen planen | Assoziation | Kalender | – |
+
+## MA6 Investition
+
+Quelle: `maschinen/ma6_investition.puml` · Systemgrenze: **SmartAgrar – MA6 Investitionen**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Maschinen-Agent | Agent | primär (stößt an) |
+| Klimazwilling | DB | sekundär |
+| Regionale Marktdaten | Datenquelle | sekundär |
+| Landwirt:in | Person | wird benachrichtigt / gibt frei |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| MA6 | Tipps für klimafitte Maschineninvestitionen erstellen | Fokus | Künftiges Standortklima vergleichen und passende Maschinen mit Amortisation empfehlen. |
+| – | Künftiges Standortklima mit Klimazwilling vergleichen | intern |  |
+| – | Passende Maschinen und Amortisation ermitteln | intern |  |
+| – | Landwirt:in benachrichtigen | Use Case | Meldung an die Landwirt:in, nur bei wichtigen Anlässen (siehe Bedingungen). |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Maschinen-Agent | Assoziation (Anstoß) | MA6 Tipps für klimafitte Maschineninvestitionen erstellen | – |
+| MA6 Tipps für klimafitte Maschineninvestitionen erstellen | «include» | Künftiges Standortklima mit Klimazwilling vergleichen | – |
+| MA6 Tipps für klimafitte Maschineninvestitionen erstellen | «include» | Passende Maschinen und Amortisation ermitteln | – |
+| Landwirt:in benachrichtigen | «extend» | MA6 Tipps für klimafitte Maschineninvestitionen erstellen | Investition empfohlen |
+| Landwirt:in benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+| Künftiges Standortklima mit Klimazwilling vergleichen | Assoziation | Klimazwilling | – |
+| Passende Maschinen und Amortisation ermitteln | Assoziation | Regionale Marktdaten | – |
+
+## Bestandsmanager
+
+Quelle: `best.puml` · Systemgrenze: **SmartAgrar – Bestandsmanager**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Bestands-Agent | Agent | primär (stößt an) |
+| Landwirt:in | Person | primär (stößt an) und wird benachrichtigt / gibt frei |
+| Futter-DB | Datenbank | sekundär |
+| Regionale Marktdaten | Datenquelle | sekundär |
+| Kalender | externes System | sekundär |
+| Tier-DB | Datenbank | sekundär |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| B8 | Verkäufe erfassen | Ergänzung von Claude | Verkäufe erfassen und an Budget melden. |
+| B2 | Nachkauf per Sprache melden | Use Case | Nachkauf per Spracheingabe erfassen und an Budget melden. |
+| B1 | Neues Produkt per Foto erfassen | Use Case | Produkt fotografieren, Daten aus der DB übernehmen und an Budget melden. |
+| B6 | Eigene Erzeugnisse erfassen | Use Case | Selbst erzeugte Produkte im Bestand erfassen. |
+| B5 | Angebote vergleichen | Use Case | Angebote für ein Produkt regional vergleichen. |
+| B7 | Preisempfehlung erstellen | Use Case | Verkaufspreis aus Produktionskosten und Marktpreisen empfehlen. |
+| B4 | Nachbestellung anstoßen | Use Case | Rechtzeitig vor Ende der Reichweite nachbestellen lassen, optional Kalendereintrag. |
+| B3 | Verbrauch und Reichweite berechnen | Use Case | Verbrauch und Reichweite der Vorräte aus Tierdaten schätzen. |
+| – | An Budget und Statistik melden | intern |  |
+| – | Produktdaten abfragen | intern |  |
+| – | Regionale Marktdaten abrufen | intern |  |
+| – | Produktionskosten berechnen | intern |  |
+| – | Kalendereintrag erstellen | intern |  |
+| – | Bedarf aus Tierdaten schätzen | intern |  |
+| – | Landwirt:in benachrichtigen | Use Case | Meldung an die Landwirt:in, nur bei wichtigen Anlässen (siehe Bedingungen). |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Landwirt:in | Assoziation (Anstoß) | B8 Verkäufe erfassen | – |
+| Landwirt:in | Assoziation (Anstoß) | B2 Nachkauf per Sprache melden | – |
+| Landwirt:in | Assoziation (Anstoß) | B1 Neues Produkt per Foto erfassen | – |
+| Landwirt:in | Assoziation (Anstoß) | B6 Eigene Erzeugnisse erfassen | – |
+| Bestands-Agent | Assoziation (Anstoß) | B5 Angebote vergleichen | – |
+| Bestands-Agent | Assoziation (Anstoß) | B7 Preisempfehlung erstellen | – |
+| Bestands-Agent | Assoziation (Anstoß) | B4 Nachbestellung anstoßen | – |
+| Bestands-Agent | Assoziation (Anstoß) | B3 Verbrauch und Reichweite berechnen | – |
+| Produktdaten abfragen | Assoziation | Futter-DB | – |
+| Regionale Marktdaten abrufen | Assoziation | Regionale Marktdaten | – |
+| Kalendereintrag erstellen | Assoziation | Kalender | – |
+| Bedarf aus Tierdaten schätzen | Assoziation | Tier-DB | – |
+| B8 Verkäufe erfassen | «include» | An Budget und Statistik melden | – |
+| B2 Nachkauf per Sprache melden | «include» | An Budget und Statistik melden | – |
+| B1 Neues Produkt per Foto erfassen | «include» | An Budget und Statistik melden | – |
+| B1 Neues Produkt per Foto erfassen | «include» | Produktdaten abfragen | – |
+| B5 Angebote vergleichen | «include» | Produktdaten abfragen | – |
+| B5 Angebote vergleichen | «include» | Regionale Marktdaten abrufen | – |
+| B7 Preisempfehlung erstellen | «include» | Regionale Marktdaten abrufen | – |
+| B7 Preisempfehlung erstellen | «include» | Produktionskosten berechnen | – |
+| B4 Nachbestellung anstoßen | «include» | B3 Verbrauch und Reichweite berechnen | – |
+| Kalendereintrag erstellen | «extend» | B4 Nachbestellung anstoßen | – |
+| B3 Verbrauch und Reichweite berechnen | «include» | Bedarf aus Tierdaten schätzen | – |
+| Landwirt:in benachrichtigen | «extend» | B4 Nachbestellung anstoßen | Nachbestellung nötig |
+| Landwirt:in benachrichtigen | «extend» | B7 Preisempfehlung erstellen | neuer Preis empfohlen |
+| Landwirt:in benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+
+**Notizen im Diagramm:**
+
+- in" as NB
+- Ergebnisse erscheinen im Betriebsüberblick (Ü1)
+
+## Budget und Statistik
+
+Quelle: `budget.puml` · Systemgrenze: **SmartAgrar – Budget und Statistik**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Budget-Agent | Agent | primär (stößt an) |
+| Landwirt:in | Person | primär (stößt an) und wird benachrichtigt / gibt frei |
+| Regionale Marktdaten | Datenquelle | sekundär |
+| Maschinen-DB | Datenbank | sekundär |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| S1 | Ausgaben per Rechnungsfoto erfassen | Use Case | Rechnung fotografieren und automatisch auslesen. |
+| S2 | Ausgaben aus Bestand übernehmen | Use Case | Einkäufe aus dem Bestandsmanager automatisch übernehmen. |
+| S3 | Jahresbudget planen | Use Case | Budget aus der Ausgabenhistorie planen. |
+| S4 | Einsparpotenziale erkennen | Use Case | Sparmöglichkeiten im Budget aufzeigen (erweitert S3). |
+| S7 | Erlöse je Erzeugnis auswerten | abgeleitet | Erlöse je Erzeugnis aus der Historie auswerten. |
+| S5 | Produktionsvolumen mit Vorjahren vergleichen | Use Case | Produktionsmengen über die Jahre vergleichen. |
+| S6 | Investitionsempfehlung erstellen | Use Case | Investitionen anhand regionaler Angebote empfehlen. |
+| – | Rechnung auslesen | intern |  |
+| – | Ausgabenhistorie auswerten | intern |  |
+| – | Regionale Angebote abrufen | intern |  |
+| – | Landwirt:in benachrichtigen | Use Case | Meldung an die Landwirt:in, nur bei wichtigen Anlässen (siehe Bedingungen). |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Landwirt:in | Assoziation (Anstoß) | S1 Ausgaben per Rechnungsfoto erfassen | – |
+| Budget-Agent | Assoziation (Anstoß) | S2 Ausgaben aus Bestand übernehmen | – |
+| Budget-Agent | Assoziation (Anstoß) | S3 Jahresbudget planen | – |
+| Budget-Agent | Assoziation (Anstoß) | S4 Einsparpotenziale erkennen | – |
+| Budget-Agent | Assoziation (Anstoß) | S7 Erlöse je Erzeugnis auswerten | – |
+| Budget-Agent | Assoziation (Anstoß) | S5 Produktionsvolumen mit Vorjahren vergleichen | – |
+| Budget-Agent | Assoziation (Anstoß) | S6 Investitionsempfehlung erstellen | – |
+| Regionale Angebote abrufen | Assoziation | Regionale Marktdaten | – |
+| Regionale Angebote abrufen | Assoziation | Maschinen-DB | – |
+| S1 Ausgaben per Rechnungsfoto erfassen | «include» | Rechnung auslesen | – |
+| S3 Jahresbudget planen | «include» | Ausgabenhistorie auswerten | – |
+| S4 Einsparpotenziale erkennen | «extend» | S3 Jahresbudget planen | – |
+| S7 Erlöse je Erzeugnis auswerten | «include» | Ausgabenhistorie auswerten | – |
+| S6 Investitionsempfehlung erstellen | «include» | Regionale Angebote abrufen | – |
+| Landwirt:in benachrichtigen | «extend» | S3 Jahresbudget planen | Budget zur Freigabe |
+| Landwirt:in benachrichtigen | «extend» | S4 Einsparpotenziale erkennen | Einsparung gefunden |
+| Landwirt:in benachrichtigen | «extend» | S6 Investitionsempfehlung erstellen | Investition empfohlen |
+| Landwirt:in benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+
+**Notizen im Diagramm:**
+
+- Foto braucht die Landwirt:in
+- Ergebnisse erscheinen im Betriebsüberblick (Ü1)
+
+## Markt (MK1–MK6)
+
+Quelle: `markt/markt_system.puml` (Systemskizze, hier als Use-Case-Diagramm aufbereitet) · Systemgrenze: **SmartAgrar App – Bereich Markt**
+
+### Akteure
+
+| Akteur | Art | Rolle |
+|---|---|---|
+| Markt-Agent | Agent | primär (stößt an) |
+| Landwirt:in | Person | wird benachrichtigt |
+| EU Agri-food Data Portal | externe Datenquelle (API) | sekundär |
+| Eurostat | externe Datenquelle | sekundär |
+| LK-Holzmarktbericht | externe Datenquelle | sekundär |
+| Grüner Bericht | externe Datenquelle | sekundär |
+| Transparenzdatenbank | externe Datenquelle | sekundär |
+| Biomasseverband + E-Control | externe Datenquelle | sekundär |
+| Open-Meteo / GeoSphere / JRC Agri4Cast | externe Datenquelle | sekundär |
+| EPPO + GBIF | externe Datenquelle | sekundär |
+| Warndienst LKO | externe Datenquelle (ohne API) | sekundär |
+
+### Use Cases
+
+| ID | Name | Art | Beschreibung |
+|---|---|---|---|
+| MK1 | Marktpreis-Monitor | Use Case | Preise und Trends je Erzeugnis beobachten, Preisalarm auslösen. |
+| MK2 | Wo ist Cash? | Use Case | Erlöse und Deckungsbeiträge je Markt bzw. Kultur vergleichen; fließt in A1 und S7. |
+| MK3 | Einkaufsplaner | Use Case | Betriebsmittelpreise beobachten und guten Kaufzeitpunkt finden. |
+| MK4 | Förder-Check | Use Case | Passende Förderungen, Fristen und Benchmark ermitteln. |
+| MK5 | Energie-Rechner | Use Case | Bioenergie, PV, Hackgut: selbst nutzen oder verkaufen. |
+| MK6 | Schädlings-Radar | neu | Schädlingsrisiko je Kultur und Region und Wirkung auf Ertrag und Preis. |
+| – | Markt-Daten-Hub abfragen | intern | Abruf, Einheiten, Region AT/EU |
+| – | Deckungsbeitrag berechnen | intern | |
+| – | Ertrag und Preis prognostizieren | intern | |
+| – | Landwirt:in benachrichtigen | Use Case | Meldung nur bei wichtigen Anlässen |
+
+### Beziehungen
+
+| Von | Beziehung | Nach | Bedingung |
+|---|---|---|---|
+| Markt-Agent | Assoziation (Anstoß) | MK1 | – |
+| Markt-Agent | Assoziation (Anstoß) | MK2 | – |
+| Markt-Agent | Assoziation (Anstoß) | MK3 | – |
+| Markt-Agent | Assoziation (Anstoß) | MK4 | – |
+| Markt-Agent | Assoziation (Anstoß) | MK5 | – |
+| Markt-Agent | Assoziation (Anstoß) | MK6 | – |
+| MK1 | «include» | Markt-Daten-Hub abfragen | – |
+| MK2 | «include» | Deckungsbeitrag berechnen | – |
+| MK2 | «include» | Ertrag und Preis prognostizieren | – |
+| MK3 | «include» | Markt-Daten-Hub abfragen | – |
+| MK4 | «include» | Markt-Daten-Hub abfragen | – |
+| MK5 | «include» | Deckungsbeitrag berechnen | – |
+| MK6 | «include» | Ertrag und Preis prognostizieren | – |
+| Deckungsbeitrag berechnen | «include» | Markt-Daten-Hub abfragen | – |
+| Ertrag und Preis prognostizieren | «include» | Markt-Daten-Hub abfragen | – |
+| Landwirt:in benachrichtigen | «extend» | MK1 | Preisalarm |
+| Landwirt:in benachrichtigen | «extend» | MK3 | guter Kaufzeitpunkt |
+| Landwirt:in benachrichtigen | «extend» | MK4 | Förderfrist läuft ab |
+| Landwirt:in benachrichtigen | «extend» | MK6 | hohes Schädlingsrisiko |
+| Landwirt:in benachrichtigen | Assoziation (Meldung an) | Landwirt:in | – |
+| Markt-Daten-Hub abfragen | Assoziation | EU Agri-food Data Portal | – |
+| Markt-Daten-Hub abfragen | Assoziation | Eurostat | – |
+| Markt-Daten-Hub abfragen | Assoziation | LK-Holzmarktbericht | – |
+| Markt-Daten-Hub abfragen | Assoziation | Transparenzdatenbank | – |
+| Markt-Daten-Hub abfragen | Assoziation | Biomasseverband + E-Control | – |
+| Deckungsbeitrag berechnen | Assoziation | Grüner Bericht | – |
+| Ertrag und Preis prognostizieren | Assoziation | Open-Meteo / GeoSphere / JRC Agri4Cast | – |
+| MK6 | Assoziation | EPPO + GBIF | – |
+| MK6 | Assoziation | Warndienst LKO | – |
+
+**Verknüpfung mit anderen Bereichen (Notiz, kein eigener Pfeil nötig):** MK2 liefert an A1 (Kulturwahl) und S7 (Erlöse), MK3 an S3 (Ausgaben) und MA6 (Maschinenpreise), MK6 nutzt K1 (Wetterrisiko).

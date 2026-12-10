@@ -1,0 +1,45 @@
+@startuml A3_Brachflaeche
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Klima-Agent" as A_KLA <<Agent>>
+actor "Boden- und Feldhistorie" as A_BODEN <<DB>>
+actor "Pflanzen und Insekten" as A_PDB <<DB>>
+actor "ÖPUL- und GAP-Vorgaben (AMA)" as A_OEPUL <<externes System>>
+
+rectangle "SmartAgrar – A3 Brachfläche bepflanzen" {
+  usecase "A3 Brachfläche zur\nBodenerholung bepflanzen" as BR <<Fokus>>
+  usecase "Bodengesundheit\nbewerten" as BG <<intern>>
+  usecase "Pflanzen- und\nSchädlingsdaten abgleichen" as PA <<intern>>
+  usecase "Förderauflagen\nprüfen (ÖPUL)" as OE <<intern>>
+  usecase "A1 Anbauplan für die\nnächste Saison erstellen\n(Details: Diagramm A1)" as AP
+}
+
+A_KLA --> BR
+A_KLA --> AP
+BR ..> BG : <<include>>
+BR ..> PA : <<include>>
+BR ..> OE : <<include>>
+BR ..> AP : <<extend>>\n[Feld liegt brach]
+
+BG -- A_BODEN
+PA -- A_PDB
+OE -- A_OEPUL
+
+note bottom of AP
+  Landwirt:in gibt die Bepflanzung
+  mit dem Anbauplan (A1) frei
+end note
+@enduml

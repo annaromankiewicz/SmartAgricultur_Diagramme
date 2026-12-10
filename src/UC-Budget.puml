@@ -1,0 +1,61 @@
+@startuml budget
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Landwirt:in" as LW
+actor "Budget-Agent" as A_BUA <<Agent>>
+actor "Regionale Marktdaten" as A_MARKT <<Datenquelle>>
+actor "Maschinen-DB" as A_MDB <<Datenbank>>
+
+rectangle "SmartAgrar – Budget und Statistik" {
+  usecase "S1 Ausgaben per\nRechnungsfoto erfassen" as S1
+  usecase "S2 Ausgaben aus\nBestand übernehmen" as S2
+  usecase "S3 Jahresbudget\nplanen" as S3
+  usecase "S4 Einsparpotenziale\nerkennen" as S4
+  usecase "S7 Erlöse je Erzeugnis\nauswerten" as S7 <<abgeleitet>>
+  usecase "S5 Produktionsvolumen\nmit Vorjahren vergleichen" as S5
+  usecase "S6 Investitions-\nempfehlung erstellen" as S6
+  usecase "Rechnung\nauslesen" as RA <<intern>>
+  usecase "Ausgabenhistorie\nauswerten" as AH <<intern>>
+  usecase "Regionale Angebote\nabrufen" as RAB <<intern>>
+  usecase "Landwirt:in\nbenachrichtigen" as NB
+}
+
+LW --> S1
+A_BUA --> S2
+A_BUA --> S3
+A_BUA --> S4
+A_BUA --> S7
+A_BUA --> S5
+A_BUA --> S6
+
+S1 ..> RA : <<include>>
+S3 ..> AH : <<include>>
+S4 ..> S3 : <<extend>>
+S7 ..> AH : <<include>>
+S6 ..> RAB : <<include>>
+NB ..> S3 : <<extend>>\n[Budget zur Freigabe]
+NB ..> S4 : <<extend>>\n[Einsparung gefunden]
+NB ..> S6 : <<extend>>\n[Investition empfohlen]
+NB --> LW
+
+RAB -- A_MARKT
+RAB -- A_MDB
+
+note bottom of S1
+  Foto braucht die Landwirt:in
+end note
+note "Ergebnisse erscheinen im\nBetriebsüberblick (Ü1)" as N1
+@enduml

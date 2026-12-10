@@ -1,0 +1,42 @@
+@startuml ma2_maschine_einsetzen
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Maschinen-Agent" as A_MA <<Agent>>
+actor "IoT-Maschine" as A_IOT <<Gerät, autonom>>
+actor "Landwirt:in" as LW
+actor "Wetter-API" as A_WAPI <<externes System>>
+actor "Kamera / Drohne" as A_CAM <<Sensor>>
+
+rectangle "SmartAgrar – MA2 Maschine einsetzen und steuern" {
+  usecase "MA2 Maschine einsetzen\nund steuern" as E <<Fokus>>
+  usecase "Verfügbarkeit und\nStandort prüfen" as VS <<intern>>
+  usecase "Wetterdaten\neinbinden" as WD <<intern>>
+  usecase "Freigabe einholen und\nlive überwachen" as FU
+}
+
+A_MA --> E
+A_IOT --> E
+E ..> VS : <<include>>
+E ..> WD : <<include>>
+FU ..> E : <<extend>>\n[gefährliches Gerät]
+VS -- A_IOT
+VS -- A_CAM
+WD -- A_WAPI
+FU -- A_CAM
+FU --> LW
+
+note "Ergebnisse erscheinen im\nBetriebsüberblick (Ü1)" as N1
+@enduml

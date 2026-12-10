@@ -1,0 +1,67 @@
+@startuml klimaB
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Klima-Agent" as A_KLA <<Agent>>
+actor "Drohnen-Agent" as A_DA <<Agent>>
+actor "Landwirt:in" as LW
+actor "Klimazwillings-DB" as A_KZ <<Datenbank>>
+actor "Pflanzen- und Insekten-DB" as A_PDB <<Datenbank>>
+actor "Drohne mit Kamera" as A_DR <<Sensor>>
+actor "Mikrofon" as A_MIC <<Sensor>>
+
+rectangle "SmartAgrar – Klima-Buddy: Pflanzen und Saison" {
+  usecase "K11 Gefährdete Pflanzen\nund Schädlinge ermitteln" as K11
+  usecase "K8 Robustere\nAlternativpflanzen finden" as K8
+  usecase "K6 Saisonrückblick erstellen:\nErtrag und Einbußen" as K6
+  usecase "K4 Saisonbeobachtung\nvermerken" as K4 <<abgeleitet>>
+  usecase "K9 Bestände automatisch\nüberwachen" as K9 <<Ergänzung>>
+  usecase "Klimazwillingsdaten\nabfragen" as KD <<intern>>
+  usecase "Pflanzen- und\nSchädlingsdaten abgleichen" as PA <<intern>>
+  usecase "Felddaten per Sensor\nerfassen und auswerten" as FS <<intern>>
+  usecase "Landwirt:in\nbenachrichtigen" as NB
+}
+
+A_KLA --> K11
+A_KLA --> K8
+A_KLA --> K6
+A_DA --> K9
+LW --> K4
+
+K11 ..> KD : <<include>>
+K11 ..> PA : <<include>>
+K8 ..> K11 : <<include>>
+K8 ..> PA : <<include>>
+K9 ..> K4 : <<include>>
+K9 ..> FS : <<include>>
+NB ..> K11 : <<extend>>\n[Kultur gefährdet]
+NB ..> K8 : <<extend>>\n[Alternative empfohlen]
+NB ..> K9 : <<extend>>\n[Handlungsbedarf]
+NB --> LW
+
+KD -- A_KZ
+PA -- A_PDB
+FS -- A_DR
+FS -- A_MIC
+
+note bottom of K8
+  «extend» K7 (in Diagramm 1/2)
+end note
+note bottom of K4
+  Landwirt:in kann auch selbst
+  vermerken (Eingabe)
+end note
+note "Ergebnisse erscheinen im\nBetriebsüberblick (Ü1)" as N1
+@enduml

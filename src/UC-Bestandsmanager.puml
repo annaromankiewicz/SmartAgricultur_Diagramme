@@ -1,0 +1,72 @@
+@startuml bestandsmanager
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Landwirt:in" as LW
+actor "Bestands-Agent" as A_BA <<Agent>>
+actor "Futter-DB" as A_FDB <<Datenbank>>
+actor "Regionale Marktdaten" as A_MARKT <<Datenquelle>>
+actor "Kalender" as A_KAL <<externes System>>
+actor "Tier-DB" as A_TDB <<Datenbank>>
+
+rectangle "SmartAgrar – Bestandsmanager" {
+  usecase "B8 Verkäufe\nerfassen" as B8 <<Ergänzung>>
+  usecase "B2 Nachkauf per\nSprache melden" as B2
+  usecase "B1 Neues Produkt\nper Foto erfassen" as B1
+  usecase "B6 Eigene Erzeugnisse\nerfassen" as B6
+  usecase "B5 Angebote\nvergleichen" as B5
+  usecase "B7 Preisempfehlung\nerstellen" as B7
+  usecase "B4 Nachbestellung\nanstoßen" as B4
+  usecase "B3 Verbrauch und\nReichweite berechnen" as B3
+  usecase "An Budget und\nStatistik melden" as BS <<intern>>
+  usecase "Produktdaten\nabfragen" as PD <<intern>>
+  usecase "Regionale Marktdaten\nabrufen" as RM <<intern>>
+  usecase "Produktionskosten\nberechnen" as PK <<intern>>
+  usecase "Kalendereintrag\nerstellen" as KE <<intern>>
+  usecase "Bedarf aus Tierdaten\nschätzen" as BT <<intern>>
+  usecase "Landwirt:in\nbenachrichtigen" as NB
+}
+
+LW --> B8
+LW --> B2
+LW --> B1
+LW --> B6
+A_BA --> B5
+A_BA --> B7
+A_BA --> B4
+A_BA --> B3
+
+B8 ..> BS : <<include>>
+B2 ..> BS : <<include>>
+B1 ..> BS : <<include>>
+B1 ..> PD : <<include>>
+B5 ..> PD : <<include>>
+B5 ..> RM : <<include>>
+B7 ..> RM : <<include>>
+B7 ..> PK : <<include>>
+B4 ..> B3 : <<include>>
+KE ..> B4 : <<extend>>
+B3 ..> BT : <<include>>
+NB ..> B4 : <<extend>>\n[Nachbestellung nötig]
+NB ..> B7 : <<extend>>\n[neuer Preis empfohlen]
+NB --> LW
+
+PD -- A_FDB
+RM -- A_MARKT
+KE -- A_KAL
+BT -- A_TDB
+
+note "Ergebnisse erscheinen im\nBetriebsüberblick (Ü1)" as N1
+@enduml

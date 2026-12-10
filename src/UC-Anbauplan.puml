@@ -1,0 +1,50 @@
+@startuml A1_Anbauplan
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Klima-Agent" as A_KLA <<Agent>>
+actor "Landwirt:in" as LW
+actor "Klimazwilling" as A_KZ <<DB>>
+actor "Boden- und Feldhistorie" as A_BODEN <<DB>>
+actor "ÖPUL- und GAP-Vorgaben (AMA)" as A_OEPUL <<externes System>>
+actor "Regionale Marktdaten" as A_MARKT <<Datenquelle>>
+
+rectangle "SmartAgrar – A1 Anbauplan erstellen" {
+  usecase "A1 Anbauplan für die\nnächste Saison erstellen" as AP <<Fokus>>
+  usecase "Klima- und\nSchädlingsrisiken bewerten" as KR <<intern>>
+  usecase "Boden und Fruchtfolge\nprüfen" as BF <<intern>>
+  usecase "Vorgaben und Markt\nprüfen" as VM <<intern>>
+  usecase "Plan von Landwirt:in\nfreigeben lassen" as FG
+  usecase "K8 Robustere\nAlternativpflanzen finden" as K8
+}
+
+A_KLA --> AP
+AP ..> KR : <<include>>
+AP ..> BF : <<include>>
+AP ..> VM : <<include>>
+AP ..> FG : <<include>>
+K8 ..> AP : <<extend>>\n[Kultur zu riskant]
+
+KR -- A_KZ
+BF -- A_BODEN
+VM -- A_OEPUL
+VM -- A_MARKT
+FG --> LW
+
+note right of AP
+  startet selbst: Spätsommer/Herbst,
+  nach der Ernte
+end note
+@enduml

@@ -1,0 +1,56 @@
+@startuml A1_Anbauplan
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Landwirt:in" as LW
+actor "Kalender" as A_KAL <<externes System>>
+actor "Klimazwilling" as A_KZ <<DB>>
+actor "Boden- und Feldhistorie" as A_BODEN <<DB>>
+actor "ÖPUL- und GAP-Vorgaben (AMA)" as A_OEPUL <<externes System>>
+actor "Regionale Marktdaten" as A_MARKT <<Datenquelle>>
+
+rectangle "SmartAgrar – A1 Anbauplan erstellen" {
+  usecase "A1 Anbauplan für die nächste Saison erstellen" as AP <<Fokus>>
+  usecase "An Anbauplanung erinnert werden\n(Spätsommer/Herbst, nach der Ernte)" as ER
+  usecase "Wetter- und Klimaprognose abrufen" as WP
+  usecase "K11 Gefährdete Pflanzen und Schädlinge abfragen\n(Details: Diagramm K8)" as K11
+  usecase "Bodengesundheit bewerten" as BG <<intern>>
+  usecase "Fruchtfolge prüfen" as FF <<Ergänzung>>
+  usecase "Förderauflagen prüfen (ÖPUL)" as OE <<intern>>
+  usecase "Preise und erwartete Nachfrage abschätzen" as PN <<intern>>
+  usecase "K8 Robustere Alternativpflanzen finden\n(Details: Diagramm K8)" as K8
+  usecase "A3 Brachfläche zur Bodenerholung bepflanzen\n(Details: Diagramm A3)" as BR
+}
+
+LW --> AP
+ER ..> AP : <<extend>>
+ER -- A_KAL
+AP ..> WP : <<include>>
+AP ..> K11 : <<include>>
+AP ..> BG : <<include>>
+AP ..> FF : <<include>>
+AP ..> OE : <<include>>
+AP ..> PN : <<include>>
+K8 ..> AP : <<extend>>\n[Kultur zu riskant]
+BR ..> AP : <<extend>>\n[Feld liegt brach]
+
+WP -- A_KZ
+BG -- A_BODEN
+FF -- A_BODEN
+OE -- A_OEPUL
+PN -- A_MARKT
+
+note right of AP
+  Zeitpunkt: Spätsommer/Herbst nach der Ernte;
+  Winterkulturen werden im Herbst gesät,
+  Sommerkulturen im Frühjahr.
+end note
+@enduml

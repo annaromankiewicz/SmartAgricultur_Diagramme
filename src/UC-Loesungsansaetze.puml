@@ -1,0 +1,58 @@
+@startuml A2_Loesungsansaetze
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Klima-Agent" as A_KLA <<Agent>>
+actor "Drohnen-Agent" as A_DA <<Agent>>
+actor "Landwirt:in" as LW
+actor "Klimazwilling" as A_KZ <<DB>>
+actor "Pflanzen und Insekten" as A_PDB <<DB>>
+actor "Regionale Marktdaten" as A_MARKT <<Datenquelle>>
+
+rectangle "SmartAgrar – A2 Lösungsansätze suchen" {
+  usecase "A2 Lösungsansätze am\nKlimazwilling suchen" as LS <<Fokus>>
+  usecase "K9 Bestände automatisch\nüberwachen" as K9 <<Ergänzung>>
+  usecase "K6 Saisonrückblick erstellen:\nErtrag und Einbußen" as K6
+  usecase "K2 Unwetterwarnung\nauslösen" as K2
+  usecase "Preise und erwartete\nNachfrage abschätzen" as PN <<intern>>
+  usecase "Klimazwillingsdaten\nabfragen" as KD <<intern>>
+  usecase "Pflanzen- und\nSchädlingsdaten abgleichen" as PA <<intern>>
+  usecase "K8 Robustere\nAlternativpflanzen finden\n(Details: Diagramm K8)" as K8
+  usecase "Landwirt:in\nbenachrichtigen" as NB
+}
+
+A_KLA --> K6
+A_KLA --> K2
+A_DA --> K9
+
+LS ..> K9 : <<extend>>\n[Ungeziefer, giftiger Pilz,\nPflanzen wachsen schlechter]
+LS ..> K6 : <<extend>>\n[Unwetterschaden,\nErtrag eingebrochen]
+LS ..> K2 : <<extend>>\n[erst zu trocken,\ndann zu feucht]
+LS ..> PN : <<extend>>\n[Nachfrage gesunken]
+LS ..> KD : <<include>>
+LS ..> PA : <<include>>
+K8 ..> LS : <<extend>>\n[Lösung = andere Kultur]
+NB ..> LS : <<extend>>\n[Lösungsvorschlag liegt vor]
+NB --> LW
+
+KD -- A_KZ
+PA -- A_PDB
+PN -- A_MARKT
+
+note right of LS
+  Fragt ab, welche Lösungen an Standorten
+  mit ähnlichem Klima funktioniert haben.
+end note
+@enduml

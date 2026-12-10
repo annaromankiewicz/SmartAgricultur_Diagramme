@@ -1,0 +1,50 @@
+@startuml ueberblick
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Landwirt:in" as LW
+actor "Klima-Agent" as A_KLA <<Agent>>
+actor "Drohnen-Agent" as A_DA <<Agent>>
+actor "Maschinen-Agent" as A_MA <<Agent>>
+actor "Bestands-Agent" as A_BA <<Agent>>
+actor "Budget-Agent" as A_BUA <<Agent>>
+actor "Markt-Agent" as A_MKA <<Agent>>
+
+rectangle "SmartAgrar – Überblick für die Landwirt:in" {
+  usecase "Ü1 Betriebsüberblick\neinsehen" as U1 <<Fokus>>
+  usecase "Ü2 Wichtige Anfrage\nbeantworten" as U2 <<Fokus>>
+  usecase "Entscheidung eines\nAgenten übersteuern" as UE
+}
+
+LW --> U1
+LW --> U2
+UE ..> U1 : <<extend>>\n[Landwirt:in will eingreifen]
+U1 -- A_KLA
+U1 -- A_DA
+U1 -- A_MA
+U1 -- A_BA
+U1 -- A_BUA
+U1 -- A_MKA
+
+note right of U1
+  zeigt, was die Agenten im Betrieb
+  erledigt haben und gerade tun
+end note
+note right of U2
+  Freigaben und Entscheidungen, z. B.
+  gefährliches Gerät (MA2), Anbauplan (A1),
+  Handlungsbedarf aus Drohnenbefund (MA4)
+end note
+@enduml

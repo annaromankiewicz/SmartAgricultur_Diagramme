@@ -1,0 +1,41 @@
+@startuml ma1_geraet_hinzufuegen
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Maschinen-Agent" as A_MA <<Agent>>
+actor "Landwirt:in" as LW
+actor "Maschinen-DB" as A_MDB <<DB>>
+actor "IoT-Gerät" as A_IOT <<Gerät>>
+
+rectangle "SmartAgrar – MA1 Gerät hinzufügen" {
+  usecase "MA1 Neues Gerät hinzufügen\n(IoT oder nicht)" as G <<Fokus>>
+  usecase "Gerät erkennen\n(Foto oder Kopplung)" as GE <<intern>>
+  usecase "Stammdaten und Fristen\nübernehmen" as SF <<intern>>
+}
+
+A_MA --> G
+LW --> G
+G ..> GE : <<include>>
+G ..> SF : <<include>>
+GE -- A_MDB
+GE -- A_IOT
+SF -- A_MDB
+
+note right of G
+  IoT-Geräte erkennt der Agent selbst;
+  Geräte ohne IoT fügt die Landwirt:in
+  per Foto hinzu (Eingabe nötig)
+end note
+@enduml

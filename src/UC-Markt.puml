@@ -1,0 +1,75 @@
+@startuml markt
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Markt-Agent" as A_MKA <<Agent>>
+actor "Landwirt:in" as LW
+actor "EU Agri-food Data Portal" as A_EU <<externe Datenquelle (API)>>
+actor "Eurostat" as A_ES <<externe Datenquelle>>
+actor "LK-Holzmarktbericht" as A_LK <<externe Datenquelle>>
+actor "Grüner Bericht" as A_GB <<externe Datenquelle>>
+actor "Transparenzdatenbank" as A_TDB <<externe Datenquelle>>
+actor "Biomasseverband + E-Control" as A_BIO <<externe Datenquelle>>
+actor "Open-Meteo / GeoSphere /\nJRC Agri4Cast" as A_WX <<externe Datenquelle>>
+actor "EPPO + GBIF" as A_EPPO <<externe Datenquelle>>
+actor "Warndienst LKO" as A_LKO <<externe Datenquelle (ohne API)>>
+
+rectangle "SmartAgrar App – Bereich Markt" {
+  usecase "MK1 Marktpreis-Monitor" as MK1
+  usecase "MK2 Wo ist Cash?" as MK2
+  usecase "MK3 Einkaufsplaner" as MK3
+  usecase "MK4 Förder-Check" as MK4
+  usecase "MK5 Energie-Rechner" as MK5
+  usecase "MK6 Schädlings-Radar" as MK6 <<neu>>
+  usecase "Markt-Daten-Hub abfragen\n(Abruf, Einheiten, Region AT/EU)" as HUB <<intern>>
+  usecase "Deckungsbeitrag\nberechnen" as DB <<intern>>
+  usecase "Ertrag und Preis\nprognostizieren" as EP <<intern>>
+  usecase "Landwirt:in\nbenachrichtigen" as NB
+}
+
+A_MKA --> MK1
+A_MKA --> MK2
+A_MKA --> MK3
+A_MKA --> MK4
+A_MKA --> MK5
+A_MKA --> MK6
+
+MK1 ..> HUB : <<include>>
+MK2 ..> DB : <<include>>
+MK2 ..> EP : <<include>>
+MK3 ..> HUB : <<include>>
+MK4 ..> HUB : <<include>>
+MK5 ..> DB : <<include>>
+MK6 ..> EP : <<include>>
+DB ..> HUB : <<include>>
+EP ..> HUB : <<include>>
+NB ..> MK1 : <<extend>>\n[Preisalarm]
+NB ..> MK3 : <<extend>>\n[guter Kaufzeitpunkt]
+NB ..> MK4 : <<extend>>\n[Förderfrist läuft ab]
+NB ..> MK6 : <<extend>>\n[hohes Schädlingsrisiko]
+NB --> LW
+
+HUB -- A_EU
+HUB -- A_ES
+HUB -- A_LK
+HUB -- A_TDB
+HUB -- A_BIO
+DB -- A_GB
+EP -- A_WX
+MK6 -- A_EPPO
+MK6 -- A_LKO
+
+note "MK2 liefert an A1 (Kulturwahl) und S7 (Erlöse),\nMK3 an S3 (Ausgaben) und MA6 (Maschinenpreise),\nMK6 nutzt K1 (Wetterrisiko)" as N1
+@enduml

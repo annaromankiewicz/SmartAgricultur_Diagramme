@@ -1,0 +1,56 @@
+@startuml klimaA
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Klima-Agent" as A_KLA <<Agent>>
+actor "Landwirt:in" as LW
+actor "Klimazwillings-DB" as A_KZ <<Datenbank>>
+
+rectangle "SmartAgrar – Klima-Buddy: Prognose" {
+  usecase "K3 Wasserknappheit der\nletzten Jahre auswerten" as K3
+  usecase "K10 Empfehlung zur\nBewässerung erstellen" as K10 <<Ergänzung>>
+  usecase "K1 Wetterprognose\nabrufen" as K1
+  usecase "K2 Unwetterwarnung\nauslösen" as K2 <<abgeleitet>>
+  usecase "K7 Tipps gegen starke\nWetterumschwünge ableiten" as K7
+  usecase "K5 An frühere\nVermerke erinnern" as K5
+  usecase "Klimazwillingsdaten\nabfragen" as KD <<intern>>
+  usecase "Messwerte der eigenen\nWetterstation auslesen" as WS <<intern>>
+  usecase "Landwirt:in\nbenachrichtigen" as NB
+}
+
+A_KLA --> K3
+A_KLA --> K10
+A_KLA --> K1
+A_KLA --> K2
+A_KLA --> K7
+
+K3 ..> KD : <<include>>
+K1 ..> KD : <<include>>
+K1 ..> WS : <<include>>
+K10 ..> K1 : <<include>>
+K2 ..> K1 : <<include>>
+K5 ..> K1 : <<extend>>
+K7 ..> K2 : <<extend>>
+NB ..> K2 : <<extend>>\n[Unwetter droht]
+NB ..> K5 : <<extend>>\n[früherer Vermerk passt]
+NB ..> K7 : <<extend>>\n[Umschwung angekündigt]
+NB --> LW
+KD -- A_KZ
+
+note bottom of K10
+  wird von MA3 umgesetzt
+end note
+note "Ergebnisse erscheinen im\nBetriebsüberblick (Ü1)" as N1
+@enduml

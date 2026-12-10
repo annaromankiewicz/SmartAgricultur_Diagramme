@@ -1,0 +1,45 @@
+@startuml ma3_bewaesserung
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Ergänzung>> #E1ECFA
+  BorderColor<<Ergänzung>> #2F74D0
+  BackgroundColor<<abgeleitet>> #E6F4EA
+  BorderColor<<abgeleitet>> #2E7D32
+  BackgroundColor<<neu>> #F3E5F5
+  BorderColor<<neu>> #7B1FA2
+  BackgroundColor<<intern>> #EEEEEE
+  BorderStyle<<intern>> dashed
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+actor "Maschinen-Agent" as A_MA <<Agent>>
+actor "Bewässerungsanlage" as A_BW <<Gerät>>
+actor "Drohne mit Kamera" as A_DR <<Gerät>>
+actor "Bodensensor" as A_SEN <<Sensor>>
+actor "Wetter-API" as A_WAPI <<externes System>>
+
+rectangle "SmartAgrar – MA3 Bewässerung steuern" {
+  usecase "MA3 Bewässerung\nintelligent steuern" as B <<Fokus>>
+  usecase "Wetterdaten\neinbinden" as WD <<intern>>
+  usecase "Feldzustand per\nDrohne überwachen" as FZ <<intern>>
+  usecase "Bodensensor\naktivieren" as BS <<intern>>
+}
+
+A_MA --> B
+B ..> WD : <<include>>
+B ..> FZ : <<include>>
+BS ..> FZ : <<extend>>\n[Bodensensor vorhanden]
+B -- A_BW
+WD -- A_WAPI
+FZ -- A_DR
+BS -- A_SEN
+
+note right of B
+  keine starre Zeitschaltuhr: Menge und
+  Zeitpunkt nach Wetter und Feldzustand.
+  Landwirt:in sieht jede Entscheidung im
+  Betriebsüberblick (Ü1) und kann sie übersteuern
+end note
+@enduml
