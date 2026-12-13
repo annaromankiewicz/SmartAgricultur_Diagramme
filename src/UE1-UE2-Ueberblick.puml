@@ -1,0 +1,67 @@
+@startuml ueberblick
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+
+actor "Landwirt:in" as LW
+actor "Agent" as AG <<abstrakt>>
+actor "Klima-Agent" as A_KA
+actor "Drohnen-Agent" as A_DA
+actor "Maschinen-Agent" as A_MA
+actor "Bestands-Agent" as A_BA
+actor "Budget-Agent" as A_BU
+actor "Markt-Agent" as A_MK
+
+rectangle "SmartAgrar – Überblick für die Landwirt:in" {
+  usecase "Ü1 Betriebsüberblick\neinsehen\n--\nextension points:\noffene Anfrage vorhanden\nLandwirt:in will eingreifen" as U1 <<Fokus>>
+  usecase "Ü2 Offene Anfrage\nbeantworten" as U2 <<Fokus>>
+  usecase "Laufende Agenten-\naktion abbrechen" as UA
+  usecase "Frage an Agenten\nstellen" as UF
+  usecase "Ergebnis grafisch\nanalysieren" as UG
+}
+
+LW --> U1
+LW --> U2
+LW --> UF
+U2 .> U1 : <<extend>>\n[offene Anfrage vorhanden]
+UA .up.> U1 : <<extend>>\n[Landwirt:in will eingreifen]
+UG .up.> UF : <<extend>>\n[Landwirt:in will Grafik]
+
+U1 -- AG
+U2 -- AG
+UA -- AG
+UF -- AG
+UG -- AG
+
+A_KA -up-|> AG
+A_DA -up-|> AG
+A_MA -up-|> AG
+A_BA -up-|> AG
+A_BU -up-|> AG
+A_MK -up-|> AG
+
+note left of U1
+  Einstieg: App öffnen ohne Meldung
+  zeigt: Systemgesundheit · aktive Agenten ·
+  abgeschlossene geplante Aufgaben ·
+  neue Infomeldungen · nötige Handlungen
+end note
+note right of U2
+  Auslöser: Push-Nachricht (Anfrage aus
+  geplanter Routine) oder aus Ü1 heraus
+  z. B. Freigabe gefährliches Gerät (MA2),
+  Anbauplan (A1), Drohnenbefund (MA4)
+end note
+note right of UG
+  Agent je nach Frage, z. B.
+  Budget-Agent (Kosten), Markt-Agent (Preise)
+end note
+note right of UA
+  z. B. Preisvergleich stoppen,
+  Drohne zurückholen
+end note
+@enduml

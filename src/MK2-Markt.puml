@@ -1,0 +1,79 @@
+@startuml marktkompass
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+
+actor "Zeitplan" as ZP <<Zeit>>
+actor "Markt-Agent" as MAG
+actor "Landwirt:in" as LW
+actor "Klima-Agent" as KA
+actor "Maschinen-Agent" as MA
+actor "Bestands-Agent" as BA
+actor "Datenbank" as DB
+actor "Marktdatenquelle" as EXT <<abstrakt>>
+actor "EU Agri-food\nData Portal" as Q1
+actor "Eurostat" as Q2
+actor "LK-Holzmarktbericht" as Q3
+actor "Biomasseverband\n+ E-Control" as Q4
+actor "Grüner Bericht" as Q5
+
+rectangle "SmartAgrar – Marktkompass" {
+  usecase "MK2 Marktchancen\nfür meinen Hof finden\n--\nextension points:\nrelevante Änderung" as MK2 <<Fokus>>
+  usecase "Hofprofil\nzusammenstellen" as HP
+  usecase "Marktdaten\nabrufen" as MD
+  usecase "Relevanz für\nmeinen Hof bewerten" as RB
+  usecase "Persönlichen Markt-\nkatalog aktualisieren" as KAT
+  usecase "Infomeldung\nsenden" as UI
+  usecase "Anfrage an\nLandwirt:in stellen" as UR
+  usecase "Marktkatalog\neinsehen" as KE
+}
+
+ZP --> MK2
+MK2 -- MAG
+MK2 .> HP : <<include>>
+MK2 .> MD : <<include>>
+MK2 .> RB : <<include>>
+MK2 .> KAT : <<include>>
+UI .> MK2 : <<extend>>\n[relevant, keine\nHandlung nötig]
+UR .> MK2 : <<extend>>\n[relevant,\nHandlung nötig]
+
+HP -- KA
+HP -- MA
+HP -- BA
+HP -- DB
+MD -- EXT
+Q1 -up-|> EXT
+Q2 -up-|> EXT
+Q3 -up-|> EXT
+Q4 -up-|> EXT
+Q5 -up-|> EXT
+LW -- UI
+LW -- UR
+LW --> KE
+
+note right of HP
+  was ich anbaue · meine Interessen (Betriebsprofil) ·
+  Kulturen, die bei mir wachsen könnten (Klima-Agent) ·
+  Maschinen und ihre Nutzung (Maschinen-Agent)
+end note
+note right of MD
+  Erzeugerpreise (EU Agri-food) ·
+  Betriebsmittelpreise (Eurostat) ·
+  Holzpreise (LK) · Energiepreise (E-Control) ·
+  Deckungsbeiträge (Grüner Bericht) ·
+  Maschinenpreise: noch keine offene Quelle
+end note
+note right of RB
+  relevant z. B.: Preis steigt,
+  guter Kauf-/Verkaufszeitpunkt,
+  Maschine günstig, lohnendere Kultur
+end note
+note right of KE
+  jederzeit in der App,
+  zugeschnitten auf meinen Hof
+end note
+@enduml

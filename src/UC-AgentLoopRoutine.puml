@@ -1,0 +1,54 @@
+@startuml routine
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Zeitplan" as ZP <<Zeit>>
+actor "Landwirt:in" as LW
+actor "Agent" as AG <<abstrakt>>
+actor "Klima-Agent" as KA
+actor "Maschinen-Agent" as MA
+actor "Sensor" as SE
+actor "Datenbank" as DB
+
+rectangle "SmartAgrar – Geplante Agenten-Routine" {
+  usecase "Geplante Aufgabe\nausführen\n--\nextension points:\nwesentliche Änderung" as UP
+  usecase "Einsatzbedingungen\nprüfen" as UPB
+  usecase "Ergebnisse\nspeichern" as UPS
+  usecase "Infomeldung\nsenden" as UI
+  usecase "Anfrage an\nLandwirt:in stellen" as UR
+}
+
+ZP --> UP
+UP -- AG
+UP .> UPB : <<include>>
+UP .> UPS : <<include>>
+UI .> UP : <<extend>>\n[wesentliche Änderung,\nkeine Handlung nötig]
+UR .> UP : <<extend>>\n[wesentliche Änderung,\nHandlung nötig]
+UPB -- KA
+UPB -- MA
+UPB -- SE
+UPS -- DB
+UI -- LW
+UR -- LW
+
+note right of UPB
+  z. B. Wetter (Klima-Agent),
+  Gerät einsatzbereit (Maschinen-Agent),
+  Bodenfeuchte, Akkustand (Sensor)
+end note
+note left of UP
+  läuft wiederholt nach Zeitplan;
+  ohne wesentliche Änderung → nächster Durchlauf
+  Bsp. Drohnen-Agent: Wetter prüfen → ausfliegen →
+  Daten sammeln → speichern
+end note
+note right of UR
+  Push-Nachricht; wird in
+  „Überblick“ als Ü2 beantwortet
+end note
+note right of UI
+  Push-Nachricht; erscheint
+  zusätzlich im Überblick (Ü1)
+end note
+@enduml

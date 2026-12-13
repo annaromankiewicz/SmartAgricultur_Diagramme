@@ -1,0 +1,78 @@
+@startuml foerdercheck
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<Fokus>> #FFF4C2
+  BorderColor<<Fokus>> #B08900
+}
+
+actor "Landwirt:in" as LW
+actor "Zeitplan" as ZP <<Zeit>>
+actor "Förder-Agent" as FAG
+actor "Markt-Agent" as MAG
+actor "Datenbank" as DB
+actor "Förderdatenquelle" as FQ <<abstrakt>>
+actor "AMA / eAMA" as Q1
+actor "AMA-Transparenzliste\n(GAP-Zahlungen)" as Q2
+actor "Förderstellen\n(Land, Klimafonds)" as Q3
+
+rectangle "SmartAgrar – Förder-Check" {
+  usecase "Erhaltene Förderung\nerfassen" as FE
+  usecase "Vorschlag aus GAP-Liste\nbestätigen" as FB
+  usecase "MK4 Förder-Check\ndurchführen\n--\nextension points:\nAuflage gefährdet\npassende Förderung gefunden\nlohnender Sektor erkannt" as MK4 <<Fokus>>
+  usecase "Hofprofil\nzusammenstellen" as HP
+  usecase "Auflagen laufender\nFörderungen prüfen" as AP
+  usecase "Passende Förderungen\nrecherchieren" as FR
+  usecase "Auflagen-Warnung\nsenden" as AW
+  usecase "Fördervorschlag\nsenden" as FV
+  usecase "Idee zur Betriebs-\nentwicklung vorschlagen" as DI
+}
+
+LW --> FE
+FB .> FE : <<extend>>\n[Betrieb in GAP-Liste\ngefunden]
+FB -- Q2
+FE -- DB
+ZP --> MK4
+MK4 -- FAG
+MK4 .down.> HP : <<include>>
+MK4 .down.> AP : <<include>>
+MK4 .down.> FR : <<include>>
+AW .up.> MK4 : <<extend>>\n[Auflage gefährdet]
+FV .up.> MK4 : <<extend>>\n[passende Förderung\ngefunden]
+DI .up.> MK4 : <<extend>>\n[lohnender Sektor erkannt]
+LW -- AW
+LW -- FV
+LW -- DI
+HP -- DB
+AP -- DB
+FR -- FQ
+DI -- MAG
+Q1 -up-|> FQ
+Q2 -up-|> FQ
+Q3 -up-|> FQ
+
+note left of FE
+  Förderungen der letzten Jahre
+  mit ihren Auflagen, per Foto
+  oder Sprache
+end note
+note right of AW
+  Anfrage (Ü2)
+end note
+note right of AP
+  z. B. ÖPUL: Fruchtfolge (A1),
+  Düngung, Brachen (A3)
+end note
+note right of FR
+  passend zum Hofprofil, auch für
+  Aufrüstungen wie PV oder Bioenergie
+end note
+note right of DI
+  Marktkompass (MK2) sieht viel Geld
+  in einem Sektor (z. B. Bioenergie)
+  + Förderung vorhanden → Idee für
+  (passives) Einkommen abseits der
+  klassischen Landwirtschaft
+end note
+@enduml
