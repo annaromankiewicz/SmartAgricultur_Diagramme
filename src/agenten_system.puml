@@ -1,0 +1,115 @@
+@startuml agenten_system_v2
+title SmartAgrar – Systemdiagramm der Agenten\n<size:12>UI-Agent als Controller, Zusammenarbeit der Fachagenten, Drohnen und Bildanalyse</size>
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #555555
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam rectangle {
+  BackgroundColor<<UI>> #FFF4C2
+  BorderColor<<UI>> #B08900
+  BackgroundColor<<Agent>> #E1ECFA
+  BorderColor<<Agent>> #2F74D0
+  BackgroundColor<<neu>> #FDE7DC
+  BorderColor<<neu>> #E8692F
+  BackgroundColor<<Gerät>> #E6F4EA
+  BorderColor<<Gerät>> #2E8B57
+  BackgroundColor<<Gruppe>> #FAFAFA
+  BorderColor<<Gruppe>> #999999
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #666666
+}
+hide stereotype
+
+actor "Landwirt:in" as LW
+
+rectangle "**UI-Agent** (Controller)\nstellt Arbeitsergebnisse dar,\nerstellt den Betriebsüberblick,\nleitet Fragen der Landwirt:in weiter" as UI <<UI>>
+
+rectangle "Fachagenten" as AG <<Gruppe>> {
+  rectangle "**Markt-Agent**" as MAR <<Agent>>
+  rectangle "**Klima-Agent**" as KLI <<Agent>>
+  rectangle "**Budget-Agent**" as BUD <<Agent>>
+  rectangle "**Maschinen-Agent**\nsteuert Maschinen und Drohnen\nnach festem Zeitplan,\nprüft vorher Einsatzbereitschaft,\nleitet Ergebnisse an Fach-Agenten" as MAS <<Agent>>
+  rectangle "**Förder-Agent**" as FOE <<Agent>>
+  rectangle "**Bestands-Agent**" as BES <<Agent>>
+  rectangle "**Schädlings-Agent**\nfotografiert Klebefallen" as SCH <<Agent>>
+  rectangle "**Drohnen-Agent**\nanalysiert Drohnendaten\nmit Wetter-, Schädlings-\nund Felddaten" as DRO <<Agent>>
+}
+
+rectangle "**Bildanalyse-Dienst**\n(gemeinsames Werkzeug, kein Agent)\nFeldzustand, Trockenheit,\nSchädlings- und Krankheitserkennung" as BA <<neu>>
+
+rectangle "Geräte und Sensoren" as GER <<Gruppe>> {
+  rectangle "Drohnen\n(mehrere, mit Kamera)" as DR <<Gerät>>
+  rectangle "Wetterstation" as WS <<Gerät>>
+  rectangle "Klebefalle\nmit Kamera" as KF <<Gerät>>
+  rectangle "weitere Maschinen\n(z. B. Mähdrescher)" as MS <<Gerät>>
+}
+
+rectangle "Datenhaltung" as DAT <<Gruppe>> {
+  database "Feldhistorie\nTrockenheit, Feldzustand,\nzeitlicher Verlauf" as FH
+  database "Foto-Archiv\nnach Zeitraum / Ereignis" as FA
+  database "Datenanalyse-DB\nReferenzbilder, Modelle" as DADB
+}
+
+' --- UI-Agent als Controller (Whiteboard 1)
+LW --> UI : Frage, Freigabe
+UI --> LW : Übersicht, Meldung
+AG --> UI : senden Arbeitsergebnisse
+UI ..> AG : seltener: spezifische Anfrage\nder Landwirt:in
+
+' --- Zusammenarbeit der Agenten (Whiteboard 2)
+MAR <-down-> BUD
+MAR <--> MAS
+BUD <-right-> MAS
+KLI -up-> MAR
+KLI --> BES
+FOE -up-> BUD
+MAR <--> FOE
+MAR <--> BES
+SCH <-up-> BES
+SCH -up-> KLI
+MAS --> BES : z. B. Futter,\nMähdrescher
+
+' --- Drohnen und Bildanalyse (Vorschlag)
+MAS -[#E8692F]-> DRO : Drohnendaten\n(Fotos, Flugdaten)
+MAS -[#E8692F]-> DR : steuert nach Zeitplan,\nprüft Akku / Wartung
+DR -[#E8692F]-> MAS : Fotos, Status
+MAS -[#E8692F]-> MS
+DRO -[#E8692F]-> FA : Fotos nach\nZeitraum / Ereignis
+WS --> DRO : Wetterdaten
+WS --> KLI
+KLI ..> DRO : Wetterprognose
+SCH <.[#E8692F].> DRO : Schädlingsdaten,\nBefallsbefund
+DRO -[#E8692F]-> BA : Feldbilder
+SCH -[#E8692F]-> KF : löst Foto aus
+KF -[#E8692F]-> SCH : Fallenfoto
+SCH -[#E8692F]-> BA : Fallenfotos
+BA ..> DADB : Vergleich
+BA ..> FH : Vergleich
+DRO -[#E8692F]-> FH : speichert Trockenheit,\nFeldzustand, Verlauf
+DRO ..> FH : liest Feldhistorie
+
+' Layout
+KLI -[hidden]right- BUD
+MAS -[hidden]right- DRO
+UI -[hidden]down- AG
+AG -[hidden]down- BA
+BA -[hidden]right- GER
+BA -[hidden]down- DAT
+
+legend right
+  |= Farbe |= Bedeutung |
+  |<back:#FFF4C2>      </back>| UI-Agent (Controller) |
+  |<back:#E1ECFA>      </back>| Fachagent |
+  |<back:#FDE7DC>      </back>| gemeinsamer Dienst |
+  |<back:#E6F4EA>      </back>| Gerät / Sensor |
+  | ---> | Datenfluss laut Whiteboard |
+  | <color:#E8692F>---></color> | Ergänzung Drohne, Klebefalle, Bildanalyse |
+  | ..> | liest / fragt an |
+endlegend
+@enduml
